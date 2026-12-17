@@ -1,0 +1,6 @@
+# GitHub Pages: nur die Websites ausliefern, nicht die Projektdateien
+exclude:
+  - prompt.txt
+  - README.md
+  - ice-and-more/README.md
+  - .gitignore

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wissen – Wikipedia neu gedacht</title>
+<meta name="description" content="Wikipedia durchsuchen mit klarem Design, Inhaltsverzeichnis, Lesemodus und schneller Übersicht.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top" id="top">
+  <a class="brand" href="#/" aria-label="Startseite"><span class="logo">W</span><span class="brand-name">Wissen</span></a>
+  <form class="searchbar" id="searchForm" role="search" autocomplete="off">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Wikipedia durchsuchen …" aria-label="Suchbegriff" aria-autocomplete="list" aria-controls="suggest">
+    <ul class="suggest" id="suggest" role="listbox" hidden></ul>
+  </form>
+  <select id="lang" aria-label="Sprache">
+    <option value="de">Deutsch</option><option value="en">English</option><option value="fr">Français</option>
+    <option value="es">Español</option><option value="it">Italiano</option><option value="nl">Nederlands</option>
+    <option value="pt">Português</option><option value="pl">Polski</option><option value="ru">Русский</option>
+    <option value="ja">日本語</option><option value="zh">中文</option><option value="tr">Türkçe</option>
+  </select>
+  <button class="icon-btn" id="themeBtn" title="Design wechseln" aria-label="Hell/Dunkel wechseln">🌓</button>
+</header>
+<div class="progress" id="progress"></div>
+
+<main id="app" tabindex="-1"></main>
+
+<footer class="foot">Inhalte von <a href="https://www.wikipedia.org" target="_blank" rel="noopener">Wikipedia</a> unter <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Inoffizielles Frontend.</footer>
+<script src="app.js"></script>
+</body>
+</html>
