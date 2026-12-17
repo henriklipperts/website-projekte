@@ -6,6 +6,7 @@ Die Startseite `index.html` ist nur eine Übersicht mit Links.
 | Ordner | Projekt |
 |---|---|
 | `ice-and-more/` | Ice & More – Schülerfirma 26/27, Kreisgymnasium Heinsberg |
+| `ice-and-more-demo/` | Ice & More – Demo mit Beispieldaten und Stock-Fotos (Pexels), noindex |
 | `prime-vintage/` | Prime Vintage – Demo-Shop |
 | `wiki-suche/` | Wikipedia-Suche |
 | `pi-bloecke/` | π-Stöße – Simulator |

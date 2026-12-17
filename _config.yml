@@ -3,4 +3,5 @@ exclude:
   - prompt.txt
   - README.md
   - ice-and-more/README.md
+  - ice-and-more-demo/README.md
   - .gitignore
