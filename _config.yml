@@ -1,0 +1,5 @@
+# GitHub Pages: nur die Website ausliefern, nicht die Projektdateien
+exclude:
+  - prompt.txt
+  - README.md
+  - .gitignore
