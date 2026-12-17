@@ -3,227 +3,32 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ice &amp; More – Genuss am KGH | Schülerfirma 26/27 · Kreisgymnasium Heinsberg</title>
-  <meta name="description" content="Ice &amp; More ist die Schülerfirma 26/27 des Kreisgymnasiums Heinsberg (KGH). Genuss am KGH – selbstgemacht mit Liebe.">
-  <meta name="theme-color" content="#fbf3ea">
-  <meta property="og:title" content="Ice &amp; More – Genuss am KGH">
-  <meta property="og:description" content="Schülerfirma 26/27 des Kreisgymnasiums Heinsberg. Selbstgemacht mit Liebe.">
-  <meta property="og:type" content="website">
-  <meta property="og:locale" content="de_DE">
-  <link rel="icon" type="image/png" href="assets/favicon.png">
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-  <link rel="preload" href="fonts/cormorant-garamond-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/jost-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css">
-  <script>document.documentElement.classList.add('js');</script>
-  <script src="js/main.js" defer></script>
+  <meta name="robots" content="noindex, nofollow">
+  <title>Website-Projekte</title>
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 2rem 1.25rem;
+           background: #f6f3ee; color: #1f1b1b; font: 400 1rem/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { width: min(560px, 100%); }
+    h1 { font: 500 .8rem/1.4 system-ui, sans-serif; letter-spacing: .3em; text-transform: uppercase; margin: 0 0 1.6rem; color: #5b5350; }
+    ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .9rem; }
+    a { display: block; padding: 1.1rem 1.4rem; background: #fff; border-radius: 18px; text-decoration: none; color: inherit;
+        box-shadow: 0 10px 28px -18px rgba(0,0,0,.35); transition: transform .2s, box-shadow .2s; }
+    a:hover, a:focus-visible { transform: translateY(-2px); box-shadow: 0 16px 34px -18px rgba(0,0,0,.45); outline: none; }
+    strong { display: block; font-size: 1.15rem; }
+    span { color: #5b5350; font-size: .9rem; }
+  </style>
 </head>
 <body>
-  <a class="skip" href="#inhalt">Zum Inhalt springen</a>
-
-  <!-- ===== Header ===== -->
-  <header class="site-header">
-    <div class="wrap header-in">
-      <a class="brand" href="#start" aria-label="Ice &amp; More – zum Seitenanfang">
-        <img src="assets/logo.png" width="42" height="42" alt="">
-        <span>Ice &amp; More</span>
-      </a>
-      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menü öffnen"><span></span></button>
-      <nav class="nav" id="nav" aria-label="Hauptnavigation">
-        <ul>
-          <li><a href="#sorten">Sorten</a></li>
-          <li><a href="#preise">Preise</a></li>
-          <li><a href="#verkauf">Verkauf</a></li>
-          <li><a href="#weihnachtswunder">Weihnachtswunder</a></li>
-          <li><a href="#instagram">Instagram</a></li>
-        </ul>
-      </nav>
-    </div>
-  </header>
-
-  <main id="inhalt">
-
-    <!-- ===== 1. Start ===== -->
-    <section class="hero" id="start">
-      <div class="hero-blob-l" aria-hidden="true"></div>
-
-      <!-- Karamell-Faden -->
-      <svg class="drip" viewBox="0 0 26 100" aria-hidden="true" focusable="false">
-        <defs>
-          <linearGradient id="caramelGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="100">
-            <stop offset="0" stop-color="#dfa564"/>
-            <stop offset="1" stop-color="#b8702e"/>
-          </linearGradient>
-        </defs>
-        <path class="thread" pathLength="1" d="M13 0 V72"/>
-        <circle class="bulb" cx="13" cy="78" r="6.2"/>
-        <circle class="drop" cx="13" cy="80" r="4.2"/>
-      </svg>
-
-      <div class="hero-logo">
-        <img src="assets/logo.png" width="640" height="640" alt="Logo von Ice &amp; More: Eisbecher mit Karamellsoße vor cremefarbenem Grund, Schriftzug „Ice &amp; More – Genuss am KGH“">
-      </div>
-
-      <p class="eyebrow reveal">Schülerfirma 26/27 · Kreisgymnasium Heinsberg</p>
-      <h1 class="reveal" style="--d:.08s">Genuss am KGH</h1>
-      <p class="tagline reveal" style="--d:.16s">Selbstgemacht mit Liebe</p>
-      <div class="ornament reveal" style="--d:.22s" aria-hidden="true">
-        <svg viewBox="0 0 24 24"><path d="M12 20.5C6 16 3 12.8 3 9.2 3 6.7 4.9 5 7.1 5c1.9 0 3.5 1.1 4.9 3 1.4-1.9 3-3 4.9-3C19.1 5 21 6.7 21 9.2c0 3.6-3 6.8-9 11.3z"/></svg>
-      </div>
-      <div class="hero-cta reveal" style="--d:.3s">
-        <a class="btn btn-primary" href="#sorten">Sorten entdecken</a>
-        <a class="btn btn-ghost" href="#verkauf">Wann &amp; wo</a>
-      </div>
-    </section>
-
-    <!-- ===== 2. Sorten ===== -->
-    <!--
-      SORTEN BEARBEITEN: Pro Karte den Platzhalter <span class="ph">…</span> durch den echten
-      Namen bzw. die Beschreibung ersetzen (die Klasse "ph" dabei entfernen). Karten lassen sich
-      beliebig kopieren oder löschen. Ein Foto kann später in .card-media statt des Eis-Symbols stehen.
-    -->
-    <section class="section section-light" id="sorten">
-      <div class="wrap">
-        <header class="section-head reveal">
-          <p class="eyebrow">Das Sortiment</p>
-          <h2><span class="script">Unsere</span> Sorten</h2>
-        </header>
-
-        <div class="cards">
-          <article class="card reveal">
-            <div class="card-media" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M16 29a16 16 0 0 1 32 0c0 2-1 3-3 3H19c-2 0-3-1-3-3z"/><path d="M20 32l12 25 12-25"/><path d="M25.5 41h13M29 49h6"/></svg></div>
-            <p class="num">01</p>
-            <h3><span class="ph">[SORTE 1]</span></h3>
-            <p><span class="ph">[Kurzbeschreibung]</span></p>
-          </article>
-          <article class="card reveal" style="--d:.08s">
-            <div class="card-media" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M16 29a16 16 0 0 1 32 0c0 2-1 3-3 3H19c-2 0-3-1-3-3z"/><path d="M20 32l12 25 12-25"/><path d="M25.5 41h13M29 49h6"/></svg></div>
-            <p class="num">02</p>
-            <h3><span class="ph">[SORTE 2]</span></h3>
-            <p><span class="ph">[Kurzbeschreibung]</span></p>
-          </article>
-          <article class="card reveal" style="--d:.16s">
-            <div class="card-media" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M16 29a16 16 0 0 1 32 0c0 2-1 3-3 3H19c-2 0-3-1-3-3z"/><path d="M20 32l12 25 12-25"/><path d="M25.5 41h13M29 49h6"/></svg></div>
-            <p class="num">03</p>
-            <h3><span class="ph">[SORTE 3]</span></h3>
-            <p><span class="ph">[Kurzbeschreibung]</span></p>
-          </article>
-          <article class="card reveal">
-            <div class="card-media" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M16 29a16 16 0 0 1 32 0c0 2-1 3-3 3H19c-2 0-3-1-3-3z"/><path d="M20 32l12 25 12-25"/><path d="M25.5 41h13M29 49h6"/></svg></div>
-            <p class="num">04</p>
-            <h3><span class="ph">[SORTE 4]</span></h3>
-            <p><span class="ph">[Kurzbeschreibung]</span></p>
-          </article>
-          <article class="card reveal" style="--d:.08s">
-            <div class="card-media" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M16 29a16 16 0 0 1 32 0c0 2-1 3-3 3H19c-2 0-3-1-3-3z"/><path d="M20 32l12 25 12-25"/><path d="M25.5 41h13M29 49h6"/></svg></div>
-            <p class="num">05</p>
-            <h3><span class="ph">[SORTE 5]</span></h3>
-            <p><span class="ph">[Kurzbeschreibung]</span></p>
-          </article>
-          <article class="card reveal" style="--d:.16s">
-            <div class="card-media" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M16 29a16 16 0 0 1 32 0c0 2-1 3-3 3H19c-2 0-3-1-3-3z"/><path d="M20 32l12 25 12-25"/><path d="M25.5 41h13M29 49h6"/></svg></div>
-            <p class="num">06</p>
-            <h3><span class="ph">[SORTE 6]</span></h3>
-            <p><span class="ph">[Kurzbeschreibung]</span></p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== 3. Preise ===== -->
-    <section class="section section-rose" id="preise">
-      <div class="glaze" aria-hidden="true">
-        <i style="--x:7%;  --h:38px; --w:11px; --t:9s;  --d:-2s"></i>
-        <i style="--x:22%; --h:62px; --w:13px; --t:11s; --d:-6s"></i>
-        <i style="--x:41%; --h:34px; --w:10px; --t:8s;  --d:-1s"></i>
-        <i style="--x:63%; --h:70px; --w:14px; --t:12s; --d:-8s"></i>
-        <i style="--x:78%; --h:44px; --w:11px; --t:10s; --d:-4s"></i>
-        <i style="--x:92%; --h:56px; --w:12px; --t:9.5s; --d:-5s"></i>
-      </div>
-      <div class="wrap">
-        <header class="section-head reveal">
-          <p class="eyebrow">Preise</p>
-          <h2>Was es <span class="script">kostet</span></h2>
-        </header>
-
-        <div class="menu reveal">
-          <div class="menu-row"><span class="name">Waffel</span><span class="dots" aria-hidden="true"></span><span class="price">1,50&nbsp;€</span></div>
-          <div class="menu-row"><span class="name">Eis</span><span class="dots" aria-hidden="true"></span><span class="price">1,00&nbsp;€</span></div>
-          <div class="menu-row"><span class="name">Toppings</span><span class="dots" aria-hidden="true"></span><span class="price"><span class="ph">[PREIS]</span></span></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== 4. Verkauf ===== -->
-    <section class="section" id="verkauf">
-      <div class="wrap">
-        <header class="section-head reveal">
-          <p class="eyebrow">Verkauf</p>
-          <h2>Wann <span class="script">&amp;</span> wo</h2>
-        </header>
-
-        <div class="info-grid">
-          <article class="info reveal">
-            <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></div>
-            <p class="eyebrow">Wo</p>
-            <h3>Ort</h3>
-            <p><span class="ph ph-block">[ORT]</span></p>
-          </article>
-          <article class="info reveal" style="--d:.1s">
-            <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg></div>
-            <p class="eyebrow">Wann</p>
-            <h3>Zeiten</h3>
-            <p><span class="ph ph-block">[ZEITEN]</span></p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== 5. WDR 2 Weihnachtswunder ===== -->
-    <section class="section wunder" id="weihnachtswunder">
-      <div class="wrap">
-        <p class="eyebrow reveal">WDR 2 Weihnachtswunder 2026</p>
-        <p class="amount reveal" style="--d:.08s" data-count="2250" aria-label="2.250 Euro">2.250&nbsp;€</p>
-        <p class="script-line reveal" style="--d:.14s">Spende</p>
-        <div class="ornament reveal" style="--d:.18s" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M12 20.5C6 16 3 12.8 3 9.2 3 6.7 4.9 5 7.1 5c1.9 0 3.5 1.1 4.9 3 1.4-1.9 3-3 4.9-3C19.1 5 21 6.7 21 9.2c0 3.6-3 6.8-9 11.3z"/></svg>
-        </div>
-        <p class="lead reveal" style="--d:.22s"><span class="ph ph-block">[Optional: ein, zwei Sätze zur Spende – Anlass, Übergabe, Dank]</span></p>
-      </div>
-    </section>
-
-    <!-- ===== 6. Instagram ===== -->
-    <section class="section insta" id="instagram">
-      <div class="wrap">
-        <header class="section-head reveal">
-          <p class="eyebrow">Instagram</p>
-          <h2>Folge <span class="script">uns</span></h2>
-        </header>
-        <div class="insta-card reveal">
-          <div class="insta-badge" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5.5"/><circle cx="12" cy="12" r="4.1"/><circle cx="17.4" cy="6.6" r=".6" fill="currentColor"/></svg>
-          </div>
-          <p class="handle">@kgh_iceandmore</p>
-          <a class="btn btn-primary" href="https://instagram.com/kgh_iceandmore" target="_blank" rel="noopener noreferrer">Zu Instagram</a>
-          <p class="small-note">Mit dem Klick verlässt du diese Seite.</p>
-        </div>
-      </div>
-    </section>
-
+  <main>
+    <h1>Website-Projekte</h1>
+    <ul>
+      <li><a href="ice-and-more/"><strong>Ice &amp; More</strong><span>Schülerfirma 26/27, Kreisgymnasium Heinsberg</span></a></li>
+      <li><a href="prime-vintage/"><strong>Prime Vintage</strong><span>Demo-Shop</span></a></li>
+      <li><a href="wiki-suche/"><strong>Wikipedia-Suche</strong><span>Suche mit Autovervollständigung</span></a></li>
+      <li><a href="pi-bloecke/"><strong>π-Stöße</strong><span>Simulator für zwei Blöcke und eine Wand</span></a></li>
+    </ul>
   </main>
-
-  <!-- ===== Footer ===== -->
-  <footer class="site-footer">
-    <div class="wrap">
-      <img src="assets/logo.png" width="76" height="76" alt="" loading="lazy">
-      <p class="eyebrow">Ice &amp; More · Genuss am KGH</p>
-      <p class="foot-legal">Schülerfirma 26/27 des Kreisgymnasiums Heinsberg. Diese Seite verwendet keine Cookies und kein Tracking.</p>
-      <ul class="foot-nav">
-        <li><a href="impressum.html">Impressum</a></li>
-        <li><a href="datenschutz.html">Datenschutz</a></li>
-        <li><a href="https://instagram.com/kgh_iceandmore" target="_blank" rel="noopener noreferrer">Instagram</a></li>
-      </ul>
-    </div>
-  </footer>
 </body>
 </html>

@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>π-Stöße – Zwei Blöcke und eine Wand</title>
+<meta name="description" content="Zwei Blöcke, eine Wand: Zähle die Zusammenstöße und erhalte Ziffer für Ziffer die Zahl π. Mit Ton und theoretisch unendlich vielen Runden.">
+<meta name="color-scheme" content="dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #000;
+    --panel: #0d0f14;
+    --line: #262b36;
+    --text: #f4f6fb;
+    --muted: #8b93a7;
+    --gold: #e8c76a;
+    --blue: #6cc4ff;
+    --orange: #f0a060;
+    --green: #6fe3a0;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); }
+  body {
+    font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+    padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+    -webkit-tap-highlight-color: transparent;
+  }
+  main { max-width: 560px; margin: 0 auto; }
+
+  .pi {
+    margin: 8px 0 0; text-align: center; color: var(--gold);
+    font-weight: 700; line-height: 1.15; letter-spacing: -0.01em;
+    font-size: clamp(32px, 9vw, 52px);
+    overflow-wrap: anywhere; min-height: 1.2em;
+  }
+  .round { text-align: center; margin-top: 18px; }
+  .round small, .count small {
+    display: block; color: var(--muted); font-weight: 500;
+    letter-spacing: 0.08em; font-size: 12px; text-transform: uppercase;
+  }
+  .round strong { display: block; font-size: clamp(22px, 6vw, 30px); font-weight: 700; overflow-wrap: anywhere; }
+
+  canvas { display: block; width: 100%; height: 280px; margin-top: 8px; }
+
+  .count { text-align: center; margin-top: 4px; }
+  .count strong {
+    display: block; font-size: clamp(40px, 12vw, 64px); font-weight: 700;
+    line-height: 1.1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+  }
+  .status { text-align: center; color: var(--muted); font-size: 13px; line-height: 1.5; min-height: 3em; margin: 8px 0 0; }
+  .status .ok { color: var(--green); }
+  .digits {
+    text-align: center; color: #5b6376; font-size: 15px; margin: 6px 0 0;
+    overflow-wrap: anywhere; min-height: 1.6em;
+  }
+
+  .panel {
+    margin-top: 18px; padding: 14px; background: var(--panel);
+    border: 1px solid var(--line); border-radius: 16px;
+  }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .row + .row { margin-top: 12px; }
+  button {
+    font: inherit; font-weight: 600; font-size: 15px; color: var(--text);
+    background: #1a1e28; border: 1px solid var(--line); border-radius: 999px;
+    padding: 10px 18px; cursor: pointer; min-height: 44px;
+  }
+  button:hover { border-color: #3a4152; }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  button.primary { background: var(--gold); color: #1a1405; border-color: var(--gold); flex: 1 1 150px; }
+  button:disabled { opacity: 0.4; cursor: default; }
+  label.opt { display: inline-flex; gap: 8px; align-items: center; font-size: 14px; cursor: pointer; min-height: 32px; }
+  label.slider { display: flex; flex: 1 1 180px; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+  label.slider input { flex: 1; min-width: 0; }
+  input[type=checkbox], input[type=range] { accent-color: var(--gold); }
+  input[type=number] {
+    font: inherit; width: 96px; color: var(--text); background: #11141b;
+    border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; min-height: 40px;
+  }
+  .hint { color: var(--muted); font-size: 12px; }
+
+  details { margin-top: 16px; color: var(--muted); font-size: 14px; line-height: 1.65; }
+  summary { cursor: pointer; color: var(--text); font-weight: 600; min-height: 32px; }
+  details p { margin: 10px 0 0; }
+  code { background: #11141b; padding: 1px 6px; border-radius: 6px; color: var(--text); font-size: 13px; }
+  footer { text-align: center; color: #4a5164; font-size: 12px; margin-top: 24px; }
+</style>
+</head>
+<body>
+<main>
+  <h1 class="pi" id="pi">π ≈ ?</h1>
+
+  <div class="round">
+    <small id="roundLabel">Runde 1</small>
+    <strong id="massLabel">gleich schwer</strong>
+  </div>
+
+  <canvas id="cv" aria-label="Zwei Blöcke und eine Wand"></canvas>
+
+  <div class="count">
+    <small>Stöße</small>
+    <strong id="count" aria-live="off">0</strong>
+  </div>
+  <p class="status" id="status"></p>
+  <p class="digits" id="digits"></p>
+
+  <section class="panel" aria-label="Steuerung">
+    <div class="row">
+      <button class="primary" id="btnStart">▶ Start</button>
+      <button id="btnReset" title="Aktuelle Runde neu starten">↻ Neu</button>
+      <button id="btnNext" title="Eine Runde weiter (100× schwerer)">Nächste Runde ⏭</button>
+    </div>
+    <div class="row">
+      <label class="opt"><input type="checkbox" id="auto"> Auto-Weiter (endlos)</label>
+      <label class="opt"><input type="checkbox" id="sound" checked> Ton</label>
+    </div>
+    <div class="row">
+      <label class="slider">Lautstärke <input type="range" id="vol" min="0" max="100" value="60"></label>
+      <label class="slider">Tempo <input type="range" id="tempo" min="-2" max="2" step="0.1" value="0"></label>
+    </div>
+    <div class="row">
+      <label class="opt" for="roundIn">Springe zu Runde</label>
+      <input type="number" id="roundIn" min="1" step="1" value="1" inputmode="numeric">
+      <button id="btnGo">Los</button>
+      <span class="hint">Ohne Obergrenze – ab Runde 8 wird gerechnet statt simuliert.</span>
+    </div>
+  </section>
+
+  <details>
+    <summary>Wie funktioniert das?</summary>
+    <p>Ein kleiner Block (1&nbsp;kg) liegt zwischen einer Wand und einem schweren Block. Der schwere Block wird nach links geschoben und stößt den kleinen an, der gegen die Wand prallt, zurückfliegt, wieder stößt … alles ohne Reibung und völlig elastisch.</p>
+    <p>Wird der schwere Block jede Runde <strong>100× schwerer</strong>, passiert etwas Verblüffendes: Die Anzahl der Stöße sind genau die ersten Ziffern von π – 3, 31, 314, 3141, 31415 …</p>
+    <p>Der Grund ist Geometrie: Schreibt man die Geschwindigkeiten als <code>√m·v</code>, liegen sie auf einem Kreis, und jeder Stoß ist eine Spiegelung. Zwei Stöße drehen den Zustand um den Winkel <code>2·arctan(√(m₁/m₂))</code>, bis eine halbe Umdrehung voll ist. Die Stoßzahl ist deshalb <code>⌊π / arctan(10<sup>−(n−1)</sup>)</code>⌋ (für n&nbsp;≥&nbsp;2) – und das ist fast exakt <code>π·10<sup>n−1</sup></code>.</p>
+    <p><strong>Runden 1–7</strong> werden wirklich simuliert (bis über 3 Millionen Stöße), Ton und Animation folgen den echten Stößen. <strong>Ab Runde 8</strong> wären es über 31 Millionen Stöße und mehr, das schafft kein Browser in sinnvoller Zeit. Dort wird die Zahl exakt mit BigInt-Arithmetik aus der Formel berechnet; das ist mathematisch dasselbe Ergebnis, aber nicht mehr Stoß für Stoß simuliert. So geht es theoretisch unendlich weiter.</p>
+    <p>Idee: Reel von <em>phys_icsbox</em> · Konzept: Galperin (2003).</p>
+  </details>
+  <footer>π-Stöße · läuft komplett im Browser</footer>
+</main>
+
+<!-- ======================= Kern: Mathematik und Simulation ======================= -->
+<script id="core">
+const PiCore = (() => {
+  'use strict';
+
+  /* ---------- BigInt: π und arctan mit Festkomma ---------- */
+  function atanInv(x, scale) {            // arctan(1/x) * scale   (x >= 2, BigInt)
+    const x2 = x * x;
+    let term = scale / x;
+    let sum = term;
+    let n = 1n, sign = -1n;
+    for (;;) {
+      term /= x2;
+      n += 2n;
+      const t = term / n;
+      if (t === 0n) break;
+      sum += sign * t;
+      sign = -sign;
+    }
+    return sum;
+  }
+
+  const POW10 = new Map();
+  function pow10(e) {
+    if (!POW10.has(e)) POW10.set(e, 10n ** BigInt(e));
+    return POW10.get(e);
+  }
+
+  let piCache = { prec: -1, val: 0n };
+  function piScaled(prec) {               // floor-ish(π * 10^prec)
+    if (piCache.prec < prec) {
+      const p = Math.max(prec + 20, Math.ceil(prec * 1.25));
+      const scale = pow10(p + 10);
+      const val = 4n * (4n * atanInv(5n, scale) - atanInv(239n, scale));
+      piCache = { prec: p, val: val / pow10(10) };
+    }
+    return piCache.val / pow10(piCache.prec - prec);
+  }
+
+  /* Anzahl der Stöße in Runde r (Massenverhältnis 100^(r-1)): ceil(π/θ) - 1,  θ = arctan(10^-(r-1)) */
+  const nCache = new Map();
+  function expectedN(r) {
+    if (nCache.has(r)) return nCache.get(r);
+    let N;
+    if (r <= 1) N = 3n;                   // gleiche Massen: θ = π/4, π/θ = 4 genau → 3
+    else {
+      const m = r - 1;
+      const prec = 2 * r + 30;
+      N = piScaled(prec) / atanInv(pow10(m), pow10(prec));
+    }
+    nCache.set(r, N);
+    return N;
+  }
+
+  /* erste r Ziffern von π (als String), zum Vergleich mit N */
+  function piDigits(count) {
+    return piScaled(count + 20).toString().slice(0, count);
+  }
+
+  /* ---------- Ereignisgesteuerte Simulation ---------- */
+  const A0 = 70, GAP0 = 110, FLY = 260;   // Anfangsabstände und Ausflug (Pixel-Welt)
+
+  class Sim {
+    constructor(r) {
+      this.r = r;
+      this.M = Math.pow(100, r - 1);      // Masse des schweren Blocks (kleiner Block: 1)
+      this.sm = Math.sqrt(this.M);
+      this.theta = Math.atan(1 / this.sm);
+      this.alpha = Math.PI / 2 - this.theta;
+      this.k = 0;                         // bisherige Stöße
+      this.a = A0;                        // linke Kante kleiner Block (Abstand zur Wand)
+      this.b = A0 + GAP0;                 // linke Kante schwerer Block, um die Breite des kleinen verschoben
+      this.v1 = 0; this.v2 = -1;
+      this.done = false; this.next = 'block'; this.tau = 0;
+      this.plan();
+    }
+    // Geschwindigkeiten aus dem Winkel im (√m·v)-Raum, ohne aufsummierte Rundungsfehler
+    vel() {
+      const k = this.k;
+      if (k === 0) { this.v1 = 0; this.v2 = -1; return; }
+      const base = -Math.PI / 2 + 2 * Math.floor(k / 2) * this.theta;
+      const phi = (k & 1) ? 2 * this.alpha - base : base;
+      this.v1 = this.sm * Math.cos(phi);
+      this.v2 = Math.sin(phi);
+    }
+    plan() {
+      if (this.k % 2 === 0) {             // zuletzt Wand (oder Start): kommt noch ein Blockstoß?
+        if (this.v1 > this.v2) { this.next = 'block'; this.tau = (this.b - this.a) / (this.v1 - this.v2); }
+        else this.done = true;
+      } else {                            // zuletzt Blockstoß: fliegt der kleine zur Wand?
+        if (this.v1 < 0) { this.next = 'wall'; this.tau = this.a / -this.v1; }
+        else this.done = true;
+      }
+    }
+    advance() {
+      const t = this.tau;
+      let a = this.a + this.v1 * t, b = this.b + this.v2 * t;
+      if (this.next === 'wall') a = 0;
+      else a = b = (a + b) / 2;
+      this.a = Math.max(0, a);
+      this.b = Math.max(this.a, b);
+      this.k++;
+      this.vel();
+      this.plan();
+    }
+    // Positionen mitten in einem Segment (frac 0..1)
+    pos(frac) {
+      const t = this.done ? FLY : this.tau;
+      return { a: this.a + this.v1 * t * frac, b: this.b + this.v2 * t * frac };
+    }
+    runAll() { while (!this.done) this.advance(); return this.k; }
+  }
+
+  return { Sim, expectedN, piDigits };
+})();
+</script>
+
+<!-- ======================= Oberfläche, Ton, Ablauf ======================= -->
+<script>
+(() => {
+  'use strict';
+  const { Sim, expectedN, piDigits } = PiCore;
+  const $ = (id) => document.getElementById(id);
+  const fmt = new Intl.NumberFormat('de-DE');
+  const MAX_SIM_ROUND = 7;                // ab hier wird gerechnet statt simuliert
+  const SLOW_ROUND = 4;                   // bis hier jeder Stoß einzeln sichtbar
+
+  /* ---------- Hilfsfunktionen ---------- */
+  const SUP = { '-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹' };
+  const sup = (n) => String(n).replace(/[-\d]/g, (d) => SUP[d]);
+  const massText = (r) => { const e = 2 * (r - 1); return e <= 4 ? fmt.format(Math.pow(10, e)) : '10' + sup(e); };
+  const ratioText = (r) => r === 1 ? 'gleich schwer' : massText(r) + '× schwerer';
+  function shorten(s, head = 26, tail = 6) {
+    return s.length <= head + tail + 3 ? s : s.slice(0, head) + '…' + (tail ? s.slice(-tail) : '');
+  }
+  function piHeader(prefix, digitsStr) {
+    if (prefix <= 0) return 'π ≈ ?';
+    const d = digitsStr.slice(0, prefix);
+    if (d.length === 1) return 'π ≈ ' + d;
+    const shown = d.length > 28 ? d.slice(0, 28) + '…' : d;
+    return 'π ≈ ' + shown[0] + '.' + shown.slice(1);
+  }
+  const tick = () => new Promise((res) => setTimeout(res, 0));
+
+  /* ---------- Ton (Web Audio, ohne Dateien) ---------- */
+  const Snd = (() => {
+    let ctx = null, master, rateOsc, rateFilter, rateGain;
+    let on = true, vol = 0.6;
+    const PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21];   // Ziffer 0–9 → Tonleiter
+    const noteFreq = (d) => 261.63 * Math.pow(2, PENTA[d] / 12);
+
+    function applyVol() { if (master) master.gain.setTargetAtTime(on ? vol : 0, ctx.currentTime, 0.02); }
+    function init() {
+      if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      ctx = new AC();
+      master = ctx.createGain();
+      const comp = ctx.createDynamicsCompressor();
+      master.connect(comp); comp.connect(ctx.destination);
+      rateOsc = ctx.createOscillator(); rateOsc.type = 'sawtooth'; rateOsc.frequency.value = 100;
+      rateFilter = ctx.createBiquadFilter(); rateFilter.type = 'lowpass'; rateFilter.frequency.value = 700;
+      rateGain = ctx.createGain(); rateGain.gain.value = 0;
+      rateOsc.connect(rateFilter); rateFilter.connect(rateGain); rateGain.connect(master);
+      rateOsc.start();
+      applyVol();
+    }
+    function click(kind, delay, prog) {
+      if (!ctx || !on) return;
+      const t = ctx.currentTime + 0.005 + delay;
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      const f = (kind === 'wall' ? 640 : 300) * (1 + 0.7 * prog);
+      o.type = kind === 'wall' ? 'triangle' : 'sine';
+      o.frequency.setValueAtTime(f, t);
+      o.frequency.exponentialRampToValueAtTime(f * 0.55, t + 0.07);
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.55, t + 0.003);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+      o.connect(g); g.connect(master);
+      o.start(t); o.stop(t + 0.11);
+    }
+    // durchgehender Ton, dessen Höhe die Stoßrate abbildet (bei sehr schnellen Stößen)
+    function rate(perSec, prog) {
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      if (perSec < 40 || !on) { rateGain.gain.setTargetAtTime(0, now, 0.08); return; }
+      const f = Math.min(1400, 90 * Math.pow(perSec / 40, 0.28) * (1 + 0.8 * prog));
+      rateOsc.frequency.setTargetAtTime(f, now, 0.05);
+      rateFilter.frequency.setTargetAtTime(Math.min(4000, f * 3), now, 0.05);
+      rateGain.gain.setTargetAtTime(Math.min(0.16, 0.05 + perSec / 40000), now, 0.05);
+    }
+    function chime(d, delay = 0, len = 0.7) {
+      if (!ctx || !on) return;
+      const t = ctx.currentTime + 0.01 + delay, f = noteFreq(d);
+      [[1, 0.35], [2.76, 0.12]].forEach(([m, a]) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.frequency.value = f * m;
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(a, t + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.001, t + len);
+        o.connect(g); g.connect(master);
+        o.start(t); o.stop(t + len + 0.05);
+      });
+    }
+    function melody(str) {
+      str.slice(0, 14).split('').forEach((c, i) => chime(+c, i * 0.14, 0.5));
+    }
+    return {
+      init, click, rate, chime, melody,
+      setOn(v) { on = v; applyVol(); if (!v && ctx) rateGain.gain.setTargetAtTime(0, ctx.currentTime, 0.03); },
+      setVol(v) { vol = v; applyVol(); },
+      silence() { rate(0, 0); },
+    };
+  })();
+
+  /* ---------- Zeichnen ---------- */
+  const cv = $('cv'), g = cv.getContext('2d');
+  let W = 0, H = 0;
+  function resize() {
+    const dpr = window.devicePixelRatio || 1;
+    W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    redraw();
+  }
+  function roundRect(x, y, w, h, r) {
+    g.beginPath(); g.moveTo(x + r, y);
+    g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+  }
+  function block(x, floorY, size, fill, stroke, label) {
+    g.save();
+    g.shadowColor = stroke; g.shadowBlur = 14;
+    g.fillStyle = fill; g.strokeStyle = stroke; g.lineWidth = 2;
+    roundRect(x, floorY - size, size, size, 3); g.fill(); g.stroke();
+    g.restore();
+    g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = `500 ${Math.max(10, Math.min(15, size * 0.2))}px Poppins, system-ui, sans-serif`;
+    g.fillText(label, x + size / 2, floorY - size / 2);
+  }
+  let scene = { r: 1, a: 70, b: 180 };
+  function draw(r, a, b) {
+    scene = { r, a, b };
+    g.clearRect(0, 0, W, H);
+    const sc = Math.min(1, W / 430);
+    const wallX = 16, floorY = H * 0.82;
+    // schraffierte Wand
+    g.strokeStyle = '#2a3040'; g.lineWidth = 1;
+    for (let y = 24; y < floorY + 14; y += 9) { g.beginPath(); g.moveTo(0, y + 8); g.lineTo(wallX - 4, y); g.stroke(); }
+    g.save(); g.shadowColor = '#9db4ff'; g.shadowBlur = 12; g.fillStyle = '#e6ecff';
+    g.fillRect(wallX - 4, 24, 5, floorY - 24 + 1); g.restore();
+    g.fillStyle = '#9aa6c7'; g.fillRect(wallX, floorY, W - wallX, 1.5);
+    // Blöcke
+    const M = Math.pow(100, r - 1);
+    const s1 = 40 * sc, s2 = Math.min(150, 40 + 22 * Math.log10(M)) * sc;
+    const x1 = wallX + a * sc + 1, x2 = wallX + (b + 40) * sc + 1;
+    block(x2, floorY, s2, 'rgba(170,85,30,.78)', '#f0a060', massText(r) + ' kg');
+    block(x1, floorY, s1, 'rgba(40,110,165,.85)', '#6cc4ff', '1 kg');
+  }
+  function redraw() { draw(scene.r, scene.a, scene.b); }
+
+  /* ---------- Ablauf ---------- */
+  const S = {
+    round: 1, phase: 'idle',        // idle | ready | running | paused | finished | loading
+    mode: 'sim', token: 0,
+    N: 3n, Nstr: '3', Nnum: 3, L: 1,
+    sim: null, thr: [], prefix: 0,
+    segElapsed: 0, shownK: -1, smoothRate: 0,
+    calcT: 0, calcK: 0, lastChime: 0,
+    autoTimer: 0, tempo: 1, auto: false,
+  };
+
+  function setStatus(html) { $('status').innerHTML = html; }
+  function updateButtons() {
+    const b = $('btnStart');
+    b.textContent = { running: '⏸ Pause', paused: '▶ Weiter', finished: '▶ Nächste Runde', loading: '… rechne', idle: '▶ Start', ready: '▶ Start' }[S.phase];
+    b.disabled = S.phase === 'loading';
+  }
+  function setCount(text) { const el = $('count'); if (el.textContent !== text) el.textContent = text; }
+  function setPrefix(p, silent) {
+    if (p === S.prefix) return;
+    const up = p > S.prefix;
+    S.prefix = p;
+    $('pi').textContent = piHeader(p, S.Nstr);
+    if (up && !silent && p >= 1) {
+      const now = performance.now();
+      if (now - S.lastChime > 70) { S.lastChime = now; Snd.chime(+S.Nstr[p - 1]); }
+    }
+  }
+  function describeMode() {
+    const r = S.round;
+    if (S.mode === 'calc') {
+      return `<b>Berechnet statt simuliert.</b> Echt simuliert wären das ${S.L <= 14 ? fmt.format(S.N) : shorten(S.Nstr, 12, 0)} Stöße (${S.L} Stellen). Die Zahl folgt exakt aus <code>⌊π / arctan(10${sup(-(r - 1))})⌋</code>.`;
+    }
+    return r <= SLOW_ROUND
+      ? 'Echte Simulation: Jeder einzelne Stoß wird berechnet und gespielt.'
+      : 'Echte Simulation im Zeitraffer: Jeder Stoß wird berechnet, nur das Tempo ist hoch.';
+  }
+
+  async function loadRound(r, autorun) {
+    clearTimeout(S.autoTimer);
+    const token = ++S.token;
+    Snd.silence();
+    S.round = r; S.phase = 'loading'; updateButtons();
+    $('roundIn').value = r;
+    $('roundLabel').textContent = 'Runde ' + fmt.format(r);
+    $('massLabel').textContent = ratioText(r);
+    $('pi').textContent = 'π ≈ ?';
+    setCount('0'); $('digits').textContent = '';
+    if (r > 40) { setStatus('Rechne die Stoßzahl exakt mit BigInt …'); await tick(); await tick(); }
+    const N = expectedN(r);
+    if (token !== S.token) return;
+    S.N = N; S.Nstr = N.toString(); S.L = S.Nstr.length;
+    S.mode = r <= MAX_SIM_ROUND ? 'sim' : 'calc';
+    S.prefix = 0; S.shownK = -1; S.segElapsed = 0; S.smoothRate = 0; S.calcT = 0; S.calcK = 0;
+    if (S.mode === 'sim') {
+      S.Nnum = Number(N);
+      S.sim = new Sim(r);
+      S.thr = [0];                                   // thr[j] = erste j Ziffern von N als Zahl
+      for (let j = 1; j <= S.L; j++) S.thr.push(Math.floor(S.Nnum / Math.pow(10, S.L - j)));
+      draw(r, S.sim.a, S.sim.b);
+    } else {
+      S.sim = null;
+      draw(r, 0, 0);
+    }
+    setStatus(describeMode());
+    S.phase = 'ready'; updateButtons();
+    if (autorun) run();
+  }
+
+  function run() { if (S.phase === 'ready' || S.phase === 'paused') { S.phase = 'running'; updateButtons(); } }
+  function pause() { if (S.phase === 'running') { S.phase = 'paused'; Snd.silence(); updateButtons(); } }
+
+  function finishRound() {
+    S.phase = 'finished'; updateButtons(); Snd.silence();
+    setCount(S.mode === 'sim' ? fmt.format(S.sim.k) : (S.L > 24 ? shorten(S.Nstr, 18, 4) : fmt.format(S.N)));
+    setPrefix(S.L, true);
+    const rest = S.Nstr.slice(1, 41);
+    $('digits').textContent = `π = ${S.Nstr[0]}${rest ? '.' + rest : ''}${S.L > 41 ? '…' : ''}  ·  ${S.L} Stelle${S.L === 1 ? '' : 'n'}`;
+    // Abgleich mit den echten Ziffern von π
+    let note = '';
+    const pd = S.L <= 3000 ? piDigits(S.L) : null;
+    if (pd !== null) note = pd === S.Nstr ? ' Entspricht den ersten ' + S.L + ' Ziffern von π.' : ' <b>Achtung:</b> Hier weicht die Stoßzahl ausnahmsweise von den π-Ziffern ab.';
+    if (S.mode === 'sim') {
+      const ok = S.sim.k === S.Nnum;
+      setStatus(ok
+        ? `<span class="ok">✓ Simulation = Formel:</span> ${fmt.format(S.sim.k)} Stöße.${note}`
+        : `<b>Abweichung:</b> Simulation ${fmt.format(S.sim.k)} ≠ Formel ${fmt.format(S.Nnum)}.`);
+    } else {
+      setStatus(describeMode() + note);
+    }
+    Snd.melody(S.Nstr);
+    if (S.auto) S.autoTimer = setTimeout(() => loadRound(S.round + 1, true), 2400);
+  }
+
+  // Dauer eines Segments (Anzeige-Sekunden) – zuerst Zeitlupe, dann immer schneller
+  function segDur(k, dMin) {
+    if (k === 0) return 1.2;
+    return Math.max(dMin, 0.5 * Math.pow(0.94, k));
+  }
+
+  function stepSim(dt) {
+    const sim = S.sim;
+    const dMin = 1 / Math.max(60, S.Nnum / 9);
+    let budget = dt * S.tempo, ev = 0, iter = 0;
+    const clicks = [];
+    const MAXITER = 400000;
+    while (budget > 0 && iter++ < MAXITER) {
+      if (sim.done) {
+        const FLYD = 1.6, remain = FLYD - S.segElapsed;
+        if (budget >= remain) { S.segElapsed = FLYD; budget = 0; break; }
+        S.segElapsed += budget; budget = 0; break;
+      }
+      const D = segDur(sim.k, dMin), remain = D - S.segElapsed;
+      if (budget >= remain) {
+        budget -= remain; S.segElapsed = 0;
+        sim.advance(); ev++;
+        if (clicks.length < 8) clicks.push((sim.k & 1) ? 'block' : 'wall');
+      } else { S.segElapsed += budget; budget = 0; }
+    }
+    // Ton
+    const inst = dt > 0 ? ev / dt : 0;
+    S.smoothRate = S.smoothRate * 0.7 + inst * 0.3;
+    const prog = Math.min(1, sim.k / Math.max(1, S.Nnum));
+    const maxClicks = S.smoothRate < 80 ? 8 : 2;
+    for (let i = 0; i < Math.min(clicks.length, maxClicks); i++) Snd.click(clicks[i], i * (0.016 / maxClicks), prog);
+    Snd.rate(S.smoothRate, prog);
+    // Anzeige
+    setCount(fmt.format(sim.k));
+    let p = S.prefix;
+    while (p < S.L && S.thr[p + 1] <= sim.k) p++;
+    setPrefix(p);
+    // Position
+    let frac = 0;
+    if (sim.done) frac = Math.min(1, S.segElapsed / 1.6);
+    else { const D = segDur(sim.k, dMin); frac = Math.min(1, S.segElapsed / D); }
+    const pos = sim.pos(frac);
+    draw(sim.r, Math.max(0, pos.a), pos.b);
+    if (sim.done && S.segElapsed >= 1.6) finishRound();
+  }
+
+  const DIG = '0123456789';
+  function randDigits(n) { let s = ''; for (let i = 0; i < n; i++) s += DIG[(Math.random() * 10) | 0]; return s; }
+
+  function stepCalc(dt) {
+    S.calcT += dt * S.tempo;
+    const stepT = Math.min(0.2, Math.max(0.0008, 2.5 / S.L));
+    const k = Math.min(S.L, Math.floor(S.calcT / stepT));
+    const prog = k / S.L;
+    if (k < S.L) {
+      // links schon echte Ziffern, rechts "rollende" Ziffern (Slot-Maschine)
+      const show = Math.min(S.L, 26);
+      const real = Math.min(k, show);
+      setCount(S.Nstr.slice(0, real) + randDigits(show - real) + (S.L > show ? '…' : ''));
+      Snd.rate(300 + 900 * prog, prog);
+      setPrefix(k);
+      // kleiner Block zittert an der Wand
+      draw(S.round, Math.random() * 3, 0);
+    } else {
+      finishRound();
+    }
+  }
+
+  let last = performance.now();
+  function frame(ts) {
+    const dt = Math.min(0.05, (ts - last) / 1000); last = ts;
+    if (S.phase === 'running') (S.mode === 'sim' ? stepSim : stepCalc)(dt);
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- Bedienung ---------- */
+  $('btnStart').addEventListener('click', () => {
+    Snd.init();
+    if (S.phase === 'running') pause();
+    else if (S.phase === 'finished') { clearTimeout(S.autoTimer); loadRound(S.round + 1, true); }
+    else run();
+  });
+  $('btnReset').addEventListener('click', () => { Snd.init(); loadRound(S.round, false); });
+  $('btnNext').addEventListener('click', () => { Snd.init(); loadRound(S.round + 1, true); });
+  function go() {
+    Snd.init();
+    const v = Math.max(1, Math.floor(Number($('roundIn').value) || 1));
+    loadRound(v, true);
+  }
+  $('btnGo').addEventListener('click', go);
+  $('roundIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+  $('auto').addEventListener('change', (e) => {
+    S.auto = e.target.checked;
+    if (S.auto && S.phase === 'finished') S.autoTimer = setTimeout(() => loadRound(S.round + 1, true), 800);
+    if (!S.auto) clearTimeout(S.autoTimer);
+  });
+  $('sound').addEventListener('change', (e) => { Snd.init(); Snd.setOn(e.target.checked); });
+  $('vol').addEventListener('input', (e) => { Snd.init(); Snd.setVol(e.target.value / 100); });
+  $('tempo').addEventListener('input', (e) => { S.tempo = Math.pow(2, Number(e.target.value)); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+  window.addEventListener('resize', resize);
+
+  resize();
+  loadRound(1, false);
+  requestAnimationFrame(frame);
+
+  // zum Testen von außen
+  window.__pi = { S, loadRound, run };
+})();
+</script>
+</body>
+</html>
